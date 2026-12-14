@@ -41,6 +41,34 @@
         </x-admin.sidebar-item>
 
         <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">محتوا و منو</span>
+        </li>
+
+        <x-admin.sidebar-item
+            :href="route('dashboard.blog-posts.index')"
+            icon="bx bx-news"
+            :active="request()->routeIs('dashboard.blog-posts.*')"
+        >
+            پست‌ها
+        </x-admin.sidebar-item>
+
+        <x-admin.sidebar-item
+            :href="route('dashboard.blog-categories.index')"
+            icon="bx bx-category"
+            :active="request()->routeIs('dashboard.blog-categories.*')"
+        >
+            دسته‌بندی پست‌ها
+        </x-admin.sidebar-item>
+
+        <x-admin.sidebar-item
+            :href="route('dashboard.menu.index')"
+            icon="bx bx-menu"
+            :active="request()->routeIs('dashboard.menu.*')"
+        >
+            منوی سایت
+        </x-admin.sidebar-item>
+
+        <li class="menu-header small text-uppercase">
             <span class="menu-header-text">مدیریت</span>
         </li>
 
