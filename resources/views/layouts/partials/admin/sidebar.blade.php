@@ -107,8 +107,8 @@
                     >
                         دسترسی‌ها
                     </x-admin.sidebar-item>
+                    <x-admin.sidebar-item href="javascript:void(0);">کلاینت‌های API</x-admin.sidebar-item>
                 @endrole
-                <x-admin.sidebar-item href="javascript:void(0);">کلاینت‌های API</x-admin.sidebar-item>
             </x-slot:submenu>
         </x-admin.sidebar-item>
 
