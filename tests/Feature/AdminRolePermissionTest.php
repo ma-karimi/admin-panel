@@ -134,11 +134,13 @@ class AdminRolePermissionTest extends TestCase
     public function test_direct_permissions_can_only_be_assigned_by_super_admin_or_users_with_permission_ability(): void
     {
         $editorRole = Role::create(['name' => 'editor', 'fa_name' => 'ویرایشگر']);
+        $permCreateUser = Permission::create(['name' => 'user.create', 'fa_name' => 'ایجاد کاربر']);
         $permAccess = Permission::create(['name' => 'permission', 'fa_name' => 'تخصیص دسترسی']);
         $permPosts = Permission::create(['name' => 'posts.publish', 'fa_name' => 'انتشار پست']);
 
-        // 1. Regular user without 'permission' ability cannot see or assign direct permissions
+        // 1. User with user.create but without 'permission' ability cannot see or assign direct permissions
         $regularUser = User::factory()->create();
+        $regularUser->givePermissionTo($permCreateUser);
         $this->actingAs($regularUser)
             ->get(route('dashboard.users.create'))
             ->assertOk()
@@ -158,9 +160,9 @@ class AdminRolePermissionTest extends TestCase
         $this->assertTrue($targetOne->hasRole('editor'));
         $this->assertCount(0, $targetOne->permissions);
 
-        // 2. User with 'permission' ability CAN see and assign direct permissions
+        // 2. User with user.create + 'permission' ability CAN see and assign direct permissions
         $permissionManager = User::factory()->create();
-        $permissionManager->givePermissionTo($permAccess);
+        $permissionManager->givePermissionTo([$permCreateUser, $permAccess]);
 
         $this->actingAs($permissionManager)
             ->get(route('dashboard.users.create'))

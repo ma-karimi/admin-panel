@@ -152,40 +152,42 @@
         />
     </div>
 
-    <div class="col-12">
-        <label class="form-label">نقش‌ها (Roles)</label>
-        @if ($roles->isEmpty())
-            <div class="alert alert-info mb-0">
-                هنوز هیچ نقشی ایجاد نشده است.
-            </div>
-        @else
-            <div class="row g-2 border rounded p-3">
-                @foreach ($roles as $role)
-                    <div class="col-md-4 col-sm-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                id="role_{{ $role->id }}"
-                                name="roles[]"
-                                value="{{ $role->id }}"
-                                @checked(in_array($role->id, $selectedRoleIds, true))
-                            />
-                            <label class="form-check-label" for="role_{{ $role->id }}">
-                                {{ $role->fa_name ?: $role->name }}
-                                @if ($role->fa_name)
-                                    <small class="text-muted">(<code>{{ $role->name }}</code>)</small>
-                                @endif
-                            </label>
+    @if ($canAssignRoles ?? true)
+        <div class="col-12">
+            <label class="form-label">نقش‌ها (Roles)</label>
+            @if ($roles->isEmpty())
+                <div class="alert alert-info mb-0">
+                    هنوز هیچ نقشی ایجاد نشده است.
+                </div>
+            @else
+                <div class="row g-2 border rounded p-3">
+                    @foreach ($roles as $role)
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="role_{{ $role->id }}"
+                                    name="roles[]"
+                                    value="{{ $role->id }}"
+                                    @checked(in_array($role->id, $selectedRoleIds, true))
+                                />
+                                <label class="form-check-label" for="role_{{ $role->id }}">
+                                    {{ $role->fa_name ?: $role->name }}
+                                    @if ($role->fa_name)
+                                        <small class="text-muted">(<code>{{ $role->name }}</code>)</small>
+                                    @endif
+                                </label>
+                            </div>
                         </div>
-                    </div>
-                @endforeach
-            </div>
-        @endif
-        @error('roles')
-            <div class="text-danger small mt-1">{{ $message }}</div>
-        @enderror
-    </div>
+                    @endforeach
+                </div>
+            @endif
+            @error('roles')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+    @endif
 
     @if ($canAssignDirectPermissions)
         <div class="col-12">

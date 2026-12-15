@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,10 @@ class AdminUserCrudTest extends TestCase
 
     public function test_authenticated_user_can_list_and_filter_users(): void
     {
+        $this->seed(PermissionSeeder::class);
+
         $admin = User::factory()->create(['name' => 'Admin User']);
+        $admin->givePermissionTo(['user.create', 'users.edit', 'users.delete']);
         User::factory()->create([
             'name' => 'Ali Rezaei',
             'cellphone' => '09121112233',
@@ -50,8 +54,10 @@ class AdminUserCrudTest extends TestCase
 
     public function test_authenticated_user_can_create_user_with_profile_fields(): void
     {
+        $this->seed(PermissionSeeder::class);
         Storage::fake('public');
         $admin = User::factory()->create();
+        $admin->givePermissionTo('user.create');
         $avatarFile = UploadedFile::fake()->image('avatar.jpg', 200, 200);
 
         $response = $this->actingAs($admin)->post(route('dashboard.users.store'), [
@@ -77,7 +83,9 @@ class AdminUserCrudTest extends TestCase
 
     public function test_authenticated_user_can_view_user(): void
     {
+        $this->seed(PermissionSeeder::class);
         $admin = User::factory()->create();
+        $admin->givePermissionTo('users.edit');
         $target = User::factory()->create([
             'name' => 'Reza Karimi',
             'title' => 'Developer',
@@ -93,8 +101,10 @@ class AdminUserCrudTest extends TestCase
 
     public function test_authenticated_user_can_update_user_without_changing_password(): void
     {
+        $this->seed(PermissionSeeder::class);
         Storage::fake('public');
         $admin = User::factory()->create();
+        $admin->givePermissionTo('users.edit');
         $oldAvatar = UploadedFile::fake()->image('old.jpg')->store('avatars', 'public');
         $target = User::factory()->create([
             'name' => 'Old Name',
@@ -131,7 +141,9 @@ class AdminUserCrudTest extends TestCase
 
     public function test_authenticated_user_can_delete_other_user_but_not_self(): void
     {
+        $this->seed(PermissionSeeder::class);
         $admin = User::factory()->create();
+        $admin->givePermissionTo('users.delete');
         $other = User::factory()->create();
 
         $selfDelete = $this->actingAs($admin)->delete(route('dashboard.users.destroy', $admin));
@@ -174,5 +186,56 @@ class AdminUserCrudTest extends TestCase
 
         $activeResponse->assertRedirect('/home');
         $this->assertAuthenticatedAs($active);
+    }
+
+    public function test_regular_user_can_only_view_and_edit_self_without_user_permissions(): void
+    {
+        $this->seed(PermissionSeeder::class);
+
+        $regular = User::factory()->create([
+            'name' => 'Self User',
+            'email' => 'self@example.com',
+            'status' => true,
+        ]);
+        $other = User::factory()->create([
+            'name' => 'Other User',
+            'email' => 'other@example.com',
+        ]);
+
+        $this->actingAs($regular)
+            ->get(route('dashboard.users.index'))
+            ->assertOk()
+            ->assertSee('Self User')
+            ->assertDontSee('Other User');
+
+        $this->actingAs($regular)
+            ->get(route('dashboard.users.show', $regular))
+            ->assertOk();
+        $this->actingAs($regular)
+            ->get(route('dashboard.users.show', $other))
+            ->assertForbidden();
+
+        $this->actingAs($regular)
+            ->get(route('dashboard.users.edit', $regular))
+            ->assertOk();
+        $this->actingAs($regular)
+            ->get(route('dashboard.users.edit', $other))
+            ->assertForbidden();
+
+        $this->actingAs($regular)
+            ->put(route('dashboard.users.update', $regular), [
+                'name' => 'Updated Self',
+                'email' => 'self@example.com',
+                'status' => '0',
+            ])
+            ->assertRedirect(route('dashboard.users.index'));
+
+        $regular->refresh();
+        $this->assertSame('Updated Self', $regular->name);
+        $this->assertTrue($regular->status);
+
+        $this->actingAs($regular)->get(route('dashboard.users.create'))->assertForbidden();
+        $this->actingAs($regular)->post(route('dashboard.users.store'), [])->assertForbidden();
+        $this->actingAs($regular)->delete(route('dashboard.users.destroy', $other))->assertForbidden();
     }
 }

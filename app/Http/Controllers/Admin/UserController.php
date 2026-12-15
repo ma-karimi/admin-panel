@@ -14,13 +14,22 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:user.create')->only(['create', 'store']);
+        $this->middleware('permission:users.delete')->only('destroy');
+    }
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status');
+        $authUser = $request->user();
+        $canViewAllUsers = $authUser !== null && $authUser->canAny(['user.create', 'users.edit', 'users.delete']);
 
         $users = User::query()
             ->with('roles:id,name,fa_name')
+            ->when(! $canViewAllUsers, fn ($q) => $q->whereKey($authUser?->id))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "%{$search}%")
@@ -40,12 +49,13 @@ class UserController extends Controller
     public function create(Request $request): View
     {
         $roles = Role::query()->orderBy('name')->get();
+        $canAssignRoles = true;
         $canAssignDirectPermissions = $this->canAssignDirectPermissions($request);
         $permissions = $canAssignDirectPermissions
             ? Permission::query()->orderBy('name')->get()
             : collect();
 
-        return view('admin.users.create', compact('roles', 'permissions', 'canAssignDirectPermissions'));
+        return view('admin.users.create', compact('roles', 'permissions', 'canAssignRoles', 'canAssignDirectPermissions'));
     }
 
     public function store(UserRequest $request): RedirectResponse
@@ -71,8 +81,13 @@ class UserController extends Controller
             ->with('success', 'کاربر با موفقیت ایجاد شد.');
     }
 
-    public function show(User $user): View
+    public function show(Request $request, User $user): View
     {
+        $authUser = $request->user();
+        if ($authUser === null || ($user->id !== $authUser->id && ! $authUser->canAny(['user.create', 'users.edit', 'users.delete']))) {
+            abort(403);
+        }
+
         $user->load(['roles:id,name,fa_name', 'permissions:id,name,fa_name']);
 
         return view('admin.users.show', compact('user'));
@@ -80,18 +95,29 @@ class UserController extends Controller
 
     public function edit(Request $request, User $user): View
     {
+        $authUser = $request->user();
+        if ($authUser === null || ($user->id !== $authUser->id && ! $authUser->can('users.edit'))) {
+            abort(403);
+        }
+
         $user->load(['roles:id', 'permissions:id']);
-        $roles = Role::query()->orderBy('name')->get();
+        $canAssignRoles = $this->canAssignRoles($request);
+        $roles = $canAssignRoles ? Role::query()->orderBy('name')->get() : collect();
         $canAssignDirectPermissions = $this->canAssignDirectPermissions($request);
         $permissions = $canAssignDirectPermissions
             ? Permission::query()->orderBy('name')->get()
             : collect();
 
-        return view('admin.users.edit', compact('user', 'roles', 'permissions', 'canAssignDirectPermissions'));
+        return view('admin.users.edit', compact('user', 'roles', 'permissions', 'canAssignRoles', 'canAssignDirectPermissions'));
     }
 
     public function update(UserRequest $request, User $user): RedirectResponse
     {
+        $authUser = $request->user();
+        if ($authUser === null || ($user->id !== $authUser->id && ! $authUser->can('users.edit'))) {
+            abort(403);
+        }
+
         $validated = $request->validated();
 
         $avatar = User::resolveAvatar(
@@ -106,7 +132,9 @@ class UserController extends Controller
             'cellphone' => $validated['cellphone'] ?? null,
             'title' => $validated['title'] ?? null,
             'avatar' => $avatar,
-            'status' => (bool) ($validated['status'] ?? false),
+            'status' => $this->canAssignRoles($request)
+                ? (bool) ($validated['status'] ?? false)
+                : $user->status,
         ];
 
         if (! empty($validated['password'])) {
@@ -139,6 +167,13 @@ class UserController extends Controller
             ->with('success', 'کاربر با موفقیت حذف شد.');
     }
 
+    private function canAssignRoles(Request $request): bool
+    {
+        $authUser = $request->user();
+
+        return $authUser !== null && $authUser->canAny(['user.create', 'users.edit']);
+    }
+
     private function canAssignDirectPermissions(Request $request): bool
     {
         $authUser = $request->user();
@@ -151,11 +186,13 @@ class UserController extends Controller
      */
     private function syncUserAccess(UserRequest $request, User $user, array $validated): void
     {
-        $roles = Role::query()
-            ->whereIn('id', $validated['roles'] ?? [])
-            ->get();
+        if ($this->canAssignRoles($request)) {
+            $roles = Role::query()
+                ->whereIn('id', $validated['roles'] ?? [])
+                ->get();
 
-        $user->syncRoles($roles);
+            $user->syncRoles($roles);
+        }
 
         if ($this->canAssignDirectPermissions($request)) {
             $permissions = Permission::query()
