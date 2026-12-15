@@ -5,6 +5,7 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+GEMINI.md
 /.codex
 /.cursor/
 /.idea
@@ -22,6 +23,7 @@
 /remote-manager.md
 /storage/*.key
 /storage/pail
+/tools/git-workflow/
 /vendor
 _ide_helper.php
 Homestead.json
