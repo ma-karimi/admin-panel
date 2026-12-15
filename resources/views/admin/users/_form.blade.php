@@ -1,5 +1,11 @@
 @php
     $isEdit = isset($user);
+    $selectedRoleIds = collect(old('roles', $isEdit ? $user->roles->pluck('id')->all() : []))
+        ->map(fn ($id) => (int) $id)
+        ->all();
+    $selectedPermissionIds = collect(old('permissions', $isEdit ? $user->permissions->pluck('id')->all() : []))
+        ->map(fn ($id) => (int) $id)
+        ->all();
 @endphp
 
 <div class="row g-3">
@@ -145,6 +151,78 @@
             @if (! $isEdit) required @endif
         />
     </div>
+
+    <div class="col-12">
+        <label class="form-label">نقش‌ها (Roles)</label>
+        @if ($roles->isEmpty())
+            <div class="alert alert-info mb-0">
+                هنوز هیچ نقشی ایجاد نشده است.
+            </div>
+        @else
+            <div class="row g-2 border rounded p-3">
+                @foreach ($roles as $role)
+                    <div class="col-md-4 col-sm-6">
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="role_{{ $role->id }}"
+                                name="roles[]"
+                                value="{{ $role->id }}"
+                                @checked(in_array($role->id, $selectedRoleIds, true))
+                            />
+                            <label class="form-check-label" for="role_{{ $role->id }}">
+                                {{ $role->fa_name ?: $role->name }}
+                                @if ($role->fa_name)
+                                    <small class="text-muted">(<code>{{ $role->name }}</code>)</small>
+                                @endif
+                            </label>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+        @error('roles')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
+    </div>
+
+    @if ($canAssignDirectPermissions)
+        <div class="col-12">
+            <label class="form-label">دسترسی‌های مستقیم (Direct Permissions)</label>
+            @if ($permissions->isEmpty())
+                <div class="alert alert-info mb-0">
+                    هنوز هیچ دسترسی‌ای ایجاد نشده است.
+                </div>
+            @else
+                <div class="row g-2 border rounded p-3">
+                    @foreach ($permissions as $permission)
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="permission_{{ $permission->id }}"
+                                    name="permissions[]"
+                                    value="{{ $permission->id }}"
+                                    @checked(in_array($permission->id, $selectedPermissionIds, true))
+                                />
+                                <label class="form-check-label" for="permission_{{ $permission->id }}">
+                                    {{ $permission->fa_name ?: $permission->name }}
+                                    @if ($permission->fa_name)
+                                        <small class="text-muted">(<code>{{ $permission->name }}</code>)</small>
+                                    @endif
+                                </label>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+            @error('permissions')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+    @endif
 
     <div class="col-12">
         <div class="form-check form-switch">

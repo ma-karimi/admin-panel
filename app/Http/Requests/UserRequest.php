@@ -28,6 +28,8 @@ class UserRequest extends FormRequest
         $routeUser = $this->route('user');
         $userId = $routeUser instanceof User ? $routeUser->id : $routeUser;
         $isUpdate = $this->isMethod('put') || $this->isMethod('patch') || $userId !== null;
+        $rolesTable = config('permission.table_names.roles', 'roles');
+        $permissionsTable = config('permission.table_names.permissions', 'permissions');
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -38,6 +40,10 @@ class UserRequest extends FormRequest
             'remove_avatar' => ['nullable', 'boolean'],
             'status' => ['nullable', 'boolean'],
             'password' => [$isUpdate ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['integer', Rule::exists($rolesTable, 'id')],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['integer', Rule::exists($permissionsTable, 'id')],
         ];
     }
 }
