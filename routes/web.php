@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +24,11 @@ Route::middleware('auth')
         Route::resource('blog-posts', BlogPostController::class)->except(['show']);
         Route::resource('blog-categories', BlogCategoryController::class)->except(['show']);
         Route::resource('users', UserController::class);
+
+        Route::middleware('role:super-admin')->group(function () {
+            Route::resource('roles', RoleController::class)->except(['show']);
+            Route::resource('permissions', PermissionController::class)->except(['show']);
+        });
 
         Route::prefix('menu')->name('menu.')->group(function () {
             Route::get('/', [MenuController::class, 'index'])->name('index');
