@@ -40,33 +40,41 @@
             داشبورد
         </x-admin.sidebar-item>
 
-        <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">محتوا و منو</span>
-        </li>
+        @canany(['blog-posts.create', 'blog-posts.edit', 'blog-posts.delete', 'blog-categories.create', 'blog-categories.edit', 'blog-categories.delete', 'menu.create', 'menu.edit', 'menu.delete'])
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">محتوا و منو</span>
+            </li>
+        @endcanany
 
-        <x-admin.sidebar-item
-            :href="route('dashboard.blog-posts.index')"
-            icon="bx bx-news"
-            :active="request()->routeIs('dashboard.blog-posts.*')"
-        >
-            پست‌ها
-        </x-admin.sidebar-item>
+        @canany(['blog-posts.create', 'blog-posts.edit', 'blog-posts.delete'])
+            <x-admin.sidebar-item
+                :href="route('dashboard.blog-posts.index')"
+                icon="bx bx-news"
+                :active="request()->routeIs('dashboard.blog-posts.*')"
+            >
+                پست‌ها
+            </x-admin.sidebar-item>
+        @endcanany
 
-        <x-admin.sidebar-item
-            :href="route('dashboard.blog-categories.index')"
-            icon="bx bx-category"
-            :active="request()->routeIs('dashboard.blog-categories.*')"
-        >
-            دسته‌بندی پست‌ها
-        </x-admin.sidebar-item>
+        @canany(['blog-categories.create', 'blog-categories.edit', 'blog-categories.delete'])
+            <x-admin.sidebar-item
+                :href="route('dashboard.blog-categories.index')"
+                icon="bx bx-category"
+                :active="request()->routeIs('dashboard.blog-categories.*')"
+            >
+                دسته‌بندی پست‌ها
+            </x-admin.sidebar-item>
+        @endcanany
 
-        <x-admin.sidebar-item
-            :href="route('dashboard.menu.index')"
-            icon="bx bx-menu"
-            :active="request()->routeIs('dashboard.menu.*')"
-        >
-            منوی سایت
-        </x-admin.sidebar-item>
+        @canany(['menu.create', 'menu.edit', 'menu.delete'])
+            <x-admin.sidebar-item
+                :href="route('dashboard.menu.index')"
+                icon="bx bx-menu"
+                :active="request()->routeIs('dashboard.menu.*')"
+            >
+                منوی سایت
+            </x-admin.sidebar-item>
+        @endcanany
 
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">مدیریت</span>

@@ -13,6 +13,13 @@ use Illuminate\View\View;
 
 class MenuController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:menu.create|menu.edit|menu.delete')->only('index');
+        $this->middleware('permission:menu.create')->only('store');
+        $this->middleware('permission:menu.edit')->only(['update', 'sync']);
+        $this->middleware('permission:menu.delete')->only('destroy');
+    }
     public function index(): View
     {
         $menus = $this->buildTreePayload();

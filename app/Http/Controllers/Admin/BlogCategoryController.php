@@ -13,6 +13,13 @@ use Illuminate\View\View;
 
 class BlogCategoryController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:blog-categories.create|blog-categories.edit|blog-categories.delete')->only('index');
+        $this->middleware('permission:blog-categories.create')->only(['create', 'store']);
+        $this->middleware('permission:blog-categories.edit')->only(['edit', 'update']);
+        $this->middleware('permission:blog-categories.delete')->only('destroy');
+    }
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('title', ''));

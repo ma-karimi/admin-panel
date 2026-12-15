@@ -11,10 +11,12 @@
         ]"
     >
         <x-slot:actions>
-            <a href="{{ route('dashboard.blog-posts.create') }}" class="btn btn-primary">
-                <i class="bx bx-plus me-1"></i>
-                افزودن پست جدید
-            </a>
+            @can('blog-posts.create')
+                <a href="{{ route('dashboard.blog-posts.create') }}" class="btn btn-primary">
+                    <i class="bx bx-plus me-1"></i>
+                    افزودن پست جدید
+                </a>
+            @endcan
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -120,25 +122,29 @@
                             </td>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <a
-                                        href="{{ route('dashboard.blog-posts.edit', $post) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                    >
-                                        <i class="bx bx-edit-alt"></i>
-                                        ویرایش
-                                    </a>
-                                    <form
-                                        method="POST"
-                                        action="{{ route('dashboard.blog-posts.destroy', $post) }}"
-                                        onsubmit="return confirm('آیا از حذف این پست مطمئن هستید؟')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="bx bx-trash"></i>
-                                            حذف
-                                        </button>
-                                    </form>
+                                    @can('blog-posts.edit')
+                                        <a
+                                            href="{{ route('dashboard.blog-posts.edit', $post) }}"
+                                            class="btn btn-sm btn-outline-primary"
+                                        >
+                                            <i class="bx bx-edit-alt"></i>
+                                            ویرایش
+                                        </a>
+                                    @endcan
+                                    @can('blog-posts.delete')
+                                        <form
+                                            method="POST"
+                                            action="{{ route('dashboard.blog-posts.destroy', $post) }}"
+                                            onsubmit="return confirm('آیا از حذف این پست مطمئن هستید؟')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bx bx-trash"></i>
+                                                حذف
+                                            </button>
+                                        </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

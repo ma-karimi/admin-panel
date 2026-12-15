@@ -11,10 +11,12 @@
         ]"
     >
         <x-slot:actions>
-            <a href="{{ route('dashboard.blog-categories.create') }}" class="btn btn-primary">
-                <i class="bx bx-plus me-1"></i>
-                افزودن دسته‌بندی
-            </a>
+            @can('blog-categories.create')
+                <a href="{{ route('dashboard.blog-categories.create') }}" class="btn btn-primary">
+                    <i class="bx bx-plus me-1"></i>
+                    افزودن دسته‌بندی
+                </a>
+            @endcan
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -88,25 +90,29 @@
                                         <i class="bx bx-news me-1"></i>
                                         پست‌ها ({{ $category->direct_posts_count }})
                                     </a>
-                                    <a
-                                        href="{{ route('dashboard.blog-categories.edit', $category) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                    >
-                                        <i class="bx bx-edit-alt"></i>
-                                        ویرایش
-                                    </a>
-                                    <form
-                                        method="POST"
-                                        action="{{ route('dashboard.blog-categories.destroy', $category) }}"
-                                        onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="bx bx-trash"></i>
-                                            حذف
-                                        </button>
-                                    </form>
+                                    @can('blog-categories.edit')
+                                        <a
+                                            href="{{ route('dashboard.blog-categories.edit', $category) }}"
+                                            class="btn btn-sm btn-outline-primary"
+                                        >
+                                            <i class="bx bx-edit-alt"></i>
+                                            ویرایش
+                                        </a>
+                                    @endcan
+                                    @can('blog-categories.delete')
+                                        <form
+                                            method="POST"
+                                            action="{{ route('dashboard.blog-categories.destroy', $category) }}"
+                                            onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bx bx-trash"></i>
+                                                حذف
+                                            </button>
+                                        </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
