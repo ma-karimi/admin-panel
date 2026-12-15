@@ -7,6 +7,7 @@ use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\Menu;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,7 +24,17 @@ class BlogAndMenuTest extends TestCase
 
     public function test_authenticated_user_can_manage_blog_categories_and_posts(): void
     {
+        $this->seed(PermissionSeeder::class);
+
         $user = User::factory()->create();
+        $user->givePermissionTo([
+            'blog-categories.create',
+            'blog-categories.edit',
+            'blog-categories.delete',
+            'blog-posts.create',
+            'blog-posts.edit',
+            'blog-posts.delete',
+        ]);
 
         $this->actingAs($user)
             ->post('/dashboard/blog-categories', [
@@ -61,7 +72,10 @@ class BlogAndMenuTest extends TestCase
 
     public function test_authenticated_user_can_manage_and_sync_site_menu(): void
     {
+        $this->seed(PermissionSeeder::class);
+
         $user = User::factory()->create();
+        $user->givePermissionTo(['menu.create', 'menu.edit', 'menu.delete']);
 
         $rootRes = $this->actingAs($user)->postJson('/dashboard/menu', [
             'name' => 'مجله',
@@ -103,6 +117,38 @@ class BlogAndMenuTest extends TestCase
         $syncRes->assertOk();
         $this->assertDatabaseHas('menus', ['id' => $rootId, 'title' => 'مجله جالیزان', 'order' => 1]);
         $this->assertDatabaseHas('menus', ['id' => $childId, 'title' => 'اخبار روز', 'parent_id' => $rootId]);
+    }
+
+    public function test_permissions_restrict_blog_and_menu_access_and_sidebar_visibility(): void
+    {
+        $this->seed(PermissionSeeder::class);
+
+        $unauthorizedUser = User::factory()->create();
+        $this->actingAs($unauthorizedUser)->get('/dashboard/blog-posts')->assertForbidden();
+        $this->actingAs($unauthorizedUser)->get('/dashboard/blog-categories')->assertForbidden();
+        $this->actingAs($unauthorizedUser)->get('/dashboard/menu')->assertForbidden();
+
+        $this->actingAs($unauthorizedUser)
+            ->get('/home')
+            ->assertOk()
+            ->assertDontSee(route('dashboard.blog-posts.index'), false)
+            ->assertDontSee(route('dashboard.blog-categories.index'), false)
+            ->assertDontSee(route('dashboard.menu.index'), false);
+
+        $postCreator = User::factory()->create();
+        $postCreator->givePermissionTo('blog-posts.create');
+
+        $this->actingAs($postCreator)
+            ->get('/home')
+            ->assertOk()
+            ->assertSee(route('dashboard.blog-posts.index'), false)
+            ->assertDontSee(route('dashboard.blog-categories.index'), false)
+            ->assertDontSee(route('dashboard.menu.index'), false);
+
+        $this->actingAs($postCreator)->get('/dashboard/blog-posts')->assertOk();
+        $this->actingAs($postCreator)->get('/dashboard/blog-posts/create')->assertOk();
+        $this->actingAs($postCreator)->get('/dashboard/blog-categories')->assertForbidden();
+        $this->actingAs($postCreator)->get('/dashboard/menu')->assertForbidden();
     }
 
     public function test_public_v2_api_endpoints_return_expected_payloads(): void

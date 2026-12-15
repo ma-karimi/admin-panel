@@ -17,6 +17,13 @@ use Illuminate\View\View;
 
 class BlogPostController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:blog-posts.create|blog-posts.edit|blog-posts.delete')->only('index');
+        $this->middleware('permission:blog-posts.create')->only(['create', 'store']);
+        $this->middleware('permission:blog-posts.edit')->only(['edit', 'update']);
+        $this->middleware('permission:blog-posts.delete')->only('destroy');
+    }
     public function index(Request $request): View
     {
         $title = trim((string) $request->input('title', ''));
