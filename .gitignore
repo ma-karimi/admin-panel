@@ -20,8 +20,10 @@ GEMINI.md
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/storage/api-docs/*
 /remote-manager.md
 /storage/*.key
+/storage/api-docs/*
 /storage/pail
 /tools/git-workflow/
 /vendor

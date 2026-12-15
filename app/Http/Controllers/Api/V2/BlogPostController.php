@@ -9,9 +9,21 @@ use App\Models\BlogPost;
 use App\Support\SlugHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
 class BlogPostController extends Controller
 {
+    #[OA\Get(
+        path: '/api/v2/blog-posts',
+        summary: 'List published blog posts',
+        tags: ['Blog Posts'],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', example: 1)),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Paginated list of published blog posts and enabled categories'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $categories = BlogCategory::enabled()
@@ -42,6 +54,18 @@ class BlogPostController extends Controller
         ]);
     }
 
+    #[OA\Get(
+        path: '/api/v2/blog-posts/{slug}',
+        summary: 'Get a single published blog post by slug',
+        tags: ['Blog Posts'],
+        parameters: [
+            new OA\Parameter(name: 'slug', in: 'path', required: true, schema: new OA\Schema(type: 'string', example: 'getting-started')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Blog post details, next post, and related posts'),
+            new OA\Response(response: 404, description: 'Blog post not found'),
+        ]
+    )]
     public function show(Request $request, string $slug): JsonResponse
     {
         $normalizedSlug = SlugHelper::slugify(rawurldecode($slug));

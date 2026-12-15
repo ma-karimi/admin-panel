@@ -112,6 +112,31 @@
             </x-slot:submenu>
         </x-admin.sidebar-item>
 
+        @canany(['api-docs.view', 'api-docs.download-postman'])
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">توسعه‌دهندگان</span>
+            </li>
+        @endcanany
+
+        @can('api-docs.view')
+            <x-admin.sidebar-item
+                :href="route('l5-swagger.default.api')"
+                icon="bx bx-code-alt"
+                target="_blank"
+            >
+                مستندات توسعه API
+            </x-admin.sidebar-item>
+        @endcan
+
+        @can('api-docs.download-postman')
+            <x-admin.sidebar-item
+                :href="route('dashboard.api-docs.postman')"
+                icon="bx bx-download"
+            >
+                دانلود Postman Collection
+            </x-admin.sidebar-item>
+        @endcan
+
         @stack('sidebar-items')
     </ul>
 </aside>

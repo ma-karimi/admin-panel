@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ApiDocumentationController;
 use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\MenuController;
@@ -37,4 +38,7 @@ Route::middleware('auth')
             Route::put('/{menu}', [MenuController::class, 'update'])->name('update');
             Route::delete('/{menu}', [MenuController::class, 'destroy'])->name('destroy');
         });
+
+        Route::get('api-documentation/postman', [ApiDocumentationController::class, 'downloadPostman'])
+            ->name('api-docs.postman');
     });
