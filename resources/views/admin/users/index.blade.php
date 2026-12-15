@@ -11,10 +11,12 @@
         ]"
     >
         <x-slot:actions>
-            <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary">
-                <i class="bx bx-plus me-1"></i>
-                افزودن کاربر
-            </a>
+            @can('user.create')
+                <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary">
+                    <i class="bx bx-plus me-1"></i>
+                    افزودن کاربر
+                </a>
+            @endcan
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -116,14 +118,16 @@
                                         <i class="bx bx-show"></i>
                                         مشاهده
                                     </a>
-                                    <a
-                                        href="{{ route('dashboard.users.edit', $user) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                    >
-                                        <i class="bx bx-edit-alt"></i>
-                                        ویرایش
-                                    </a>
-                                    @if ($user->id !== auth()->id())
+                                    @if ($user->id === auth()->id() || auth()->user()?->can('users.edit'))
+                                        <a
+                                            href="{{ route('dashboard.users.edit', $user) }}"
+                                            class="btn btn-sm btn-outline-primary"
+                                        >
+                                            <i class="bx bx-edit-alt"></i>
+                                            ویرایش
+                                        </a>
+                                    @endif
+                                    @if ($user->id !== auth()->id() && auth()->user()?->can('users.delete'))
                                         <form
                                             method="POST"
                                             action="{{ route('dashboard.users.destroy', $user) }}"

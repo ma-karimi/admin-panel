@@ -12,10 +12,12 @@
         ]"
     >
         <x-slot:actions>
-            <a href="{{ route('dashboard.users.edit', $user) }}" class="btn btn-primary">
-                <i class="bx bx-edit-alt me-1"></i>
-                ویرایش
-            </a>
+            @if ($user->id === auth()->id() || auth()->user()?->can('users.edit'))
+                <a href="{{ route('dashboard.users.edit', $user) }}" class="btn btn-primary">
+                    <i class="bx bx-edit-alt me-1"></i>
+                    ویرایش
+                </a>
+            @endif
             <a href="{{ route('dashboard.users.index') }}" class="btn btn-outline-secondary">
                 <i class="bx bx-arrow-back me-1"></i>
                 بازگشت
