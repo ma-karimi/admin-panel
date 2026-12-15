@@ -27,6 +27,10 @@ class PermissionSeeder extends Seeder
             ['name' => 'menu.create', 'fa_name' => 'ایجاد منو'],
             ['name' => 'menu.edit', 'fa_name' => 'ویرایش منو'],
             ['name' => 'menu.delete', 'fa_name' => 'حذف منو'],
+
+            ['name' => 'user.create', 'fa_name' => 'ایجاد کاربر'],
+            ['name' => 'users.edit', 'fa_name' => 'ویرایش کاربر'],
+            ['name' => 'users.delete', 'fa_name' => 'حذف کاربر'],
         ];
 
         foreach ($permissions as $permission) {
