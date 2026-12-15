@@ -28,7 +28,7 @@
             @endif
         </div>
         <div class="small text-muted">
-            بازدید: {{ number_format($post->views_count) }}
+            بازدید: {{ number_format($post->views_count ?? 0) }}
             @if ($post->blog_category)
                 | دسته: {{ $post->blog_category->title }}
             @endif

@@ -115,7 +115,7 @@
                                 <div class="small">
                                     <div>ایجاد: {{ $post->jalaliCreatedAt() }}</div>
                                     <div class="text-muted">انتشار: {{ $post->jalaliPublishedAt() }}</div>
-                                    <div class="text-muted">بازدید: {{ number_format($post->views_count) }}</div>
+                                    <div class="text-muted">بازدید: {{ number_format($post->views_count ?? 0) }}</div>
                                 </div>
                             </td>
                             <td>
