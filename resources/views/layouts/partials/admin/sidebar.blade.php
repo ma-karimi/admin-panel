@@ -72,10 +72,20 @@
             <span class="menu-header-text">مدیریت</span>
         </li>
 
-        <x-admin.sidebar-item href="javascript:void(0);" icon="bx bx-user" :has-submenu="true">
+        <x-admin.sidebar-item
+            href="javascript:void(0);"
+            icon="bx bx-user"
+            :has-submenu="true"
+            :active="request()->routeIs('dashboard.users.*')"
+        >
             کاربران و دسترسی‌ها
             <x-slot:submenu>
-                <x-admin.sidebar-item href="javascript:void(0);">لیست کاربران</x-admin.sidebar-item>
+                <x-admin.sidebar-item
+                    :href="route('dashboard.users.index')"
+                    :active="request()->routeIs('dashboard.users.*')"
+                >
+                    لیست کاربران
+                </x-admin.sidebar-item>
                 <x-admin.sidebar-item href="javascript:void(0);">کلاینت‌های API</x-admin.sidebar-item>
             </x-slot:submenu>
         </x-admin.sidebar-item>
