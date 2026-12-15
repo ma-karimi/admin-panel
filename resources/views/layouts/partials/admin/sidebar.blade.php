@@ -76,7 +76,7 @@
             href="javascript:void(0);"
             icon="bx bx-user"
             :has-submenu="true"
-            :active="request()->routeIs('dashboard.users.*')"
+            :active="request()->routeIs('dashboard.users.*', 'dashboard.roles.*', 'dashboard.permissions.*')"
         >
             کاربران و دسترسی‌ها
             <x-slot:submenu>
@@ -86,6 +86,20 @@
                 >
                     لیست کاربران
                 </x-admin.sidebar-item>
+                @role('super-admin')
+                    <x-admin.sidebar-item
+                        :href="route('dashboard.roles.index')"
+                        :active="request()->routeIs('dashboard.roles.*')"
+                    >
+                        نقش‌ها
+                    </x-admin.sidebar-item>
+                    <x-admin.sidebar-item
+                        :href="route('dashboard.permissions.index')"
+                        :active="request()->routeIs('dashboard.permissions.*')"
+                    >
+                        دسترسی‌ها
+                    </x-admin.sidebar-item>
+                @endrole
                 <x-admin.sidebar-item href="javascript:void(0);">کلاینت‌های API</x-admin.sidebar-item>
             </x-slot:submenu>
         </x-admin.sidebar-item>
