@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -18,6 +20,7 @@ class UserController extends Controller
         $status = $request->input('status');
 
         $users = User::query()
+            ->with('roles:id,name,fa_name')
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "%{$search}%")
@@ -34,9 +37,15 @@ class UserController extends Controller
         return view('admin.users.index', compact('users', 'search', 'status'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.users.create');
+        $roles = Role::query()->orderBy('name')->get();
+        $canAssignDirectPermissions = $this->canAssignDirectPermissions($request);
+        $permissions = $canAssignDirectPermissions
+            ? Permission::query()->orderBy('name')->get()
+            : collect();
+
+        return view('admin.users.create', compact('roles', 'permissions', 'canAssignDirectPermissions'));
     }
 
     public function store(UserRequest $request): RedirectResponse
@@ -45,7 +54,7 @@ class UserController extends Controller
 
         $avatar = User::resolveAvatar($request->file('avatar'));
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'cellphone' => $validated['cellphone'] ?? null,
@@ -55,6 +64,8 @@ class UserController extends Controller
             'password' => $validated['password'],
         ]);
 
+        $this->syncUserAccess($request, $user, $validated);
+
         return redirect()
             ->route('dashboard.users.index')
             ->with('success', 'کاربر با موفقیت ایجاد شد.');
@@ -62,12 +73,21 @@ class UserController extends Controller
 
     public function show(User $user): View
     {
+        $user->load(['roles:id,name,fa_name', 'permissions:id,name,fa_name']);
+
         return view('admin.users.show', compact('user'));
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
-        return view('admin.users.edit', compact('user'));
+        $user->load(['roles:id', 'permissions:id']);
+        $roles = Role::query()->orderBy('name')->get();
+        $canAssignDirectPermissions = $this->canAssignDirectPermissions($request);
+        $permissions = $canAssignDirectPermissions
+            ? Permission::query()->orderBy('name')->get()
+            : collect();
+
+        return view('admin.users.edit', compact('user', 'roles', 'permissions', 'canAssignDirectPermissions'));
     }
 
     public function update(UserRequest $request, User $user): RedirectResponse
@@ -95,6 +115,8 @@ class UserController extends Controller
 
         $user->update($data);
 
+        $this->syncUserAccess($request, $user, $validated);
+
         return redirect()
             ->route('dashboard.users.index')
             ->with('success', 'کاربر با موفقیت بروزرسانی شد.');
@@ -115,5 +137,32 @@ class UserController extends Controller
         return redirect()
             ->route('dashboard.users.index')
             ->with('success', 'کاربر با موفقیت حذف شد.');
+    }
+
+    private function canAssignDirectPermissions(Request $request): bool
+    {
+        $authUser = $request->user();
+
+        return $authUser !== null && ($authUser->hasRole('super-admin') || $authUser->can('permission'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function syncUserAccess(UserRequest $request, User $user, array $validated): void
+    {
+        $roles = Role::query()
+            ->whereIn('id', $validated['roles'] ?? [])
+            ->get();
+
+        $user->syncRoles($roles);
+
+        if ($this->canAssignDirectPermissions($request)) {
+            $permissions = Permission::query()
+                ->whereIn('id', $validated['permissions'] ?? [])
+                ->get();
+
+            $user->syncPermissions($permissions);
+        }
     }
 }

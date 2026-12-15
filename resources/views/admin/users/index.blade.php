@@ -64,6 +64,7 @@
                         <th>کاربر</th>
                         <th>ایمیل</th>
                         <th>شماره موبایل</th>
+                        <th>نقش‌ها</th>
                         <th>عنوان / توضیح</th>
                         <th>وضعیت</th>
                         <th>عملیات</th>
@@ -91,6 +92,13 @@
                             </td>
                             <td>{{ $user->email }}</td>
                             <td dir="ltr" class="text-start">{{ $user->cellphone ?? '—' }}</td>
+                            <td>
+                                @forelse ($user->roles as $role)
+                                    <span class="badge bg-label-primary">{{ $role->fa_name ?: $role->name }}</span>
+                                @empty
+                                    <span class="text-muted">—</span>
+                                @endforelse
+                            </td>
                             <td>{{ $user->title ? \Illuminate\Support\Str::limit($user->title, 40) : '—' }}</td>
                             <td>
                                 @if ($user->status)
@@ -134,7 +142,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-4 text-muted">
+                            <td colspan="8" class="text-center py-4 text-muted">
                                 کاربری یافت نشد.
                             </td>
                         </tr>

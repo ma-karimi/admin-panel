@@ -65,6 +65,26 @@
                     <div class="text-muted small">تاریخ ایجاد</div>
                     <div class="fw-semibold" dir="ltr">{{ $user->created_at?->format('Y-m-d H:i') ?? '—' }}</div>
                 </div>
+                <div class="col-md-6">
+                    <div class="text-muted small mb-1">نقش‌ها</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @forelse ($user->roles as $role)
+                            <span class="badge bg-label-primary">{{ $role->fa_name ?: $role->name }}</span>
+                        @empty
+                            <span class="text-muted">—</span>
+                        @endforelse
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small mb-1">دسترسی‌های مستقیم</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @forelse ($user->permissions as $permission)
+                            <span class="badge bg-label-info">{{ $permission->fa_name ?: $permission->name }}</span>
+                        @empty
+                            <span class="text-muted">—</span>
+                        @endforelse
+                    </div>
+                </div>
             </div>
         </div>
     </div>
