@@ -29,6 +29,23 @@
                 <div class="content-wrapper">
                     <!-- Content -->
                     <div class="container-xxl flex-grow-1 container-p-y">
+                        @if (session()->has('impersonator_id'))
+                            <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4" role="alert">
+                                <div>
+                                    <i class="bx bx-user-check me-1"></i>
+                                    شما به‌عنوان <strong>{{ auth()->user()?->name }}</strong> وارد شده‌اید
+                                    (حساب اصلی: <strong>{{ session('impersonator_name') }}</strong>)
+                                </div>
+                                <form method="POST" action="{{ route('dashboard.impersonate.leave') }}" class="m-0">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+                                        <i class="bx bx-log-out me-1"></i>
+                                        بازگشت به حساب اصلی
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+
                         <x-admin.alert />
 
                         @hasSection('content')

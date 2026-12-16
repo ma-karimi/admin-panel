@@ -12,6 +12,21 @@
         ]"
     >
         <x-slot:actions>
+            @can('impersonate')
+                @if ($user->id !== auth()->id() && $user->status && ! session()->has('impersonator_id'))
+                    <form
+                        method="POST"
+                        action="{{ route('dashboard.users.impersonate', $user) }}"
+                        class="d-inline m-0"
+                    >
+                        @csrf
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bx bx-log-in me-1"></i>
+                            ورود از طرف کاربر
+                        </button>
+                    </form>
+                @endif
+            @endcan
             @if ($user->id === auth()->id() || auth()->user()?->can('users.edit'))
                 <a href="{{ route('dashboard.users.edit', $user) }}" class="btn btn-primary">
                     <i class="bx bx-edit-alt me-1"></i>

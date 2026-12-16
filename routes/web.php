@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ApiDocumentationController;
 use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
@@ -25,6 +26,10 @@ Route::middleware('auth')
         Route::resource('blog-posts', BlogPostController::class)->except(['show']);
         Route::resource('blog-categories', BlogCategoryController::class)->except(['show']);
         Route::resource('users', UserController::class);
+        Route::post('users/{user}/impersonate', [ImpersonationController::class, 'impersonate'])
+            ->name('users.impersonate');
+        Route::post('impersonate/leave', [ImpersonationController::class, 'leave'])
+            ->name('impersonate.leave');
 
         Route::middleware('role:super-admin')->group(function () {
             Route::resource('roles', RoleController::class)->except(['show']);

@@ -118,6 +118,25 @@
                                         <i class="bx bx-show"></i>
                                         مشاهده
                                     </a>
+                                    @can('impersonate')
+                                        @if ($user->id !== auth()->id() && $user->status && ! session()->has('impersonator_id'))
+                                            <form
+                                                method="POST"
+                                                action="{{ route('dashboard.users.impersonate', $user) }}"
+                                                class="d-inline m-0"
+                                            >
+                                                @csrf
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-outline-warning"
+                                                    title="ورود از طرف این کاربر"
+                                                >
+                                                    <i class="bx bx-log-in"></i>
+                                                    ورود
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endcan
                                     @if ($user->id === auth()->id() || auth()->user()?->can('users.edit'))
                                         <a
                                             href="{{ route('dashboard.users.edit', $user) }}"
