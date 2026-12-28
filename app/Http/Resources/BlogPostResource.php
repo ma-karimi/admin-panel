@@ -14,6 +14,11 @@ class BlogPostResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $firstImage = null;
+        if (is_string($this->content) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $this->content, $matches)) {
+            $firstImage = $matches[1];
+        }
+
         return [
             'id' => $this->id,
             'title' => $this->title,
@@ -21,9 +26,10 @@ class BlogPostResource extends JsonResource
             'slug' => $this->slug,
             'view_name' => $this->view_name,
             'excerpt' => $this->excerpt,
-            'content' => $this->when($request->is('api/v2/blog-posts/*'), $this->content),
+            'content' => $this->when($request->is('api/v2/blog-posts/*', 'api/v1/blog-posts/*'), $this->content),
             'image_url' => $this->image_url,
             'thumb_url' => $this->thumb_url,
+            'first_image' => $firstImage,
             'image_alt' => $this->image_alt,
             'featured' => $this->featured,
             'views_count' => $this->views_count,
