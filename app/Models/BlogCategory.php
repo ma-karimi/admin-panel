@@ -102,6 +102,32 @@ class BlogCategory extends Model implements Auditable
     }
 
     /**
+     * Format node recursively for public API consumers.
+     *
+     * @return array<string, mixed>
+     */
+    public function toPublicArray(): array
+    {
+        $children = $this->children
+            ->where('state', 1)
+            ->sortBy([
+                fn (BlogCategory $item) => $item->ordering ?? 0,
+                fn (BlogCategory $item) => $item->lft ?? 0,
+            ])
+            ->values()
+            ->map(fn (BlogCategory $child) => $child->toPublicArray())
+            ->all();
+
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'parent_id' => $this->parent_id,
+            'children' => $children,
+        ];
+    }
+
+    /**
      * Return id => title map for select inputs.
      *
      * @return array<int, string>

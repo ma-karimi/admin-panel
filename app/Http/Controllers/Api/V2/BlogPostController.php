@@ -27,8 +27,17 @@ class BlogPostController extends Controller
     public function index(Request $request): JsonResponse
     {
         $categories = BlogCategory::enabled()
-            ->orderBy('title')
-            ->get(['id', 'title', 'slug']);
+            ->whereIsRoot()
+            ->orderBy('ordering')
+            ->orderBy('lft')
+            ->with([
+                'children' => fn ($q) => $q->enabled()->orderBy('ordering')->orderBy('lft'),
+                'children.children' => fn ($q) => $q->enabled()->orderBy('ordering')->orderBy('lft'),
+            ])
+            ->get()
+            ->map(fn (BlogCategory $category) => $category->toPublicArray())
+            ->values()
+            ->all();
 
         $paginator = BlogPost::query()
             ->enabled()
