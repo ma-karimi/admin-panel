@@ -201,4 +201,73 @@ class BlogAndMenuTest extends TestCase
             ->assertOk()
             ->assertJsonPath('menus.0.name', 'خانه');
     }
+
+    public function test_featured_post_toggle_and_featured_api_endpoint(): void
+    {
+        $this->seed(PermissionSeeder::class);
+
+        $user = User::factory()->create();
+        $user->givePermissionTo(['blog-posts.edit']);
+
+        $category = BlogCategory::create([
+            'title' => 'اخبار',
+            'slug' => 'news',
+            'state' => 1,
+        ]);
+
+        // Create 6 published featured posts and 1 non-featured post
+        for ($i = 1; $i <= 6; $i++) {
+            $post = BlogPost::create([
+                'title' => "پست منتخب {$i}",
+                'slug' => "featured-post-{$i}",
+                'view_name' => 'خلاصه متا',
+                'content' => "<p>متن {$i}</p>",
+                'blog_category_id' => $category->id,
+                'status' => PostStatus::Published->value,
+                'featured' => true,
+                'published_at' => now()->subMinutes(10 - $i),
+                'created_by' => $user->id,
+            ]);
+            $post->blog_categories()->sync([$category->id]);
+        }
+
+        $regularPost = BlogPost::create([
+            'title' => 'پست عادی',
+            'slug' => 'regular-post',
+            'view_name' => 'خلاصه',
+            'content' => '<p>عادی</p>',
+            'blog_category_id' => $category->id,
+            'status' => PostStatus::Published->value,
+            'featured' => false,
+            'published_at' => now()->subMinute(),
+            'created_by' => $user->id,
+        ]);
+
+        // Toggle featured via admin list action
+        $this->actingAs($user)
+            ->from('/dashboard/blog-posts')
+            ->patch("/dashboard/blog-posts/{$regularPost->id}/toggle-featured")
+            ->assertRedirect('/dashboard/blog-posts');
+
+        $this->assertTrue($regularPost->fresh()->featured);
+
+        // Toggle back off
+        $this->actingAs($user)
+            ->from('/dashboard/blog-posts')
+            ->patch("/dashboard/blog-posts/{$regularPost->id}/toggle-featured")
+            ->assertRedirect('/dashboard/blog-posts');
+
+        $this->assertFalse($regularPost->fresh()->featured);
+
+        // Public API returns at most 5 most recent featured posts with details
+        $response = $this->getJson('/api/v2/blog-posts/featured')
+            ->assertOk()
+            ->assertJsonCount(5, 'items')
+            ->assertJsonPath('items.0.slug', 'featured-post-6')
+            ->assertJsonPath('items.0.featured', true)
+            ->assertJsonPath('items.0.content', '<p>متن 6</p>')
+            ->assertJsonPath('items.0.blog_category.slug', 'news');
+
+        $this->assertCount(5, $response->json('items'));
+    }
 }

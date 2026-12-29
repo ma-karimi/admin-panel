@@ -23,6 +23,8 @@ Route::middleware('auth')
     ->prefix('dashboard')
     ->name('dashboard.')
     ->group(function () {
+        Route::patch('blog-posts/{blogPost}/toggle-featured', [BlogPostController::class, 'toggleFeatured'])
+            ->name('blog-posts.toggle-featured');
         Route::resource('blog-posts', BlogPostController::class)->except(['show']);
         Route::resource('blog-categories', BlogCategoryController::class)->except(['show']);
         Route::resource('users', UserController::class);

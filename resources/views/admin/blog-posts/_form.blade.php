@@ -256,7 +256,7 @@
                         value="1"
                         @checked((bool) old('featured', $isEdit ? $post->featured : false))
                     />
-                    <label class="form-check-label" for="featured">مطلب ویژه</label>
+                    <label class="form-check-label" for="featured">پست منتخب (مطلب ویژه)</label>
                 </div>
             </div>
         </div>

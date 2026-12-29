@@ -13,6 +13,7 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('v2')->name('api.v2.')->group(function () {
     Route::get('/blog-posts', [BlogPostController::class, 'index'])->name('blog-posts.index');
+    Route::get('/blog-posts/featured', [BlogPostController::class, 'featured'])->name('blog-posts.featured');
     Route::get('/blog-posts/{slug}', [BlogPostController::class, 'show'])->name('blog-posts.show');
     Route::get('/blog-categories/{slug}', BlogCategoryController::class)->name('blog-categories.show');
     Route::post('/mag/check-slug', CheckSlugController::class)->name('mag.check-slug');
