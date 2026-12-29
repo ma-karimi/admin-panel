@@ -112,6 +112,9 @@
                                 @if ($post->is_scheduled)
                                     <span class="badge bg-label-primary ms-1">زمان‌بندی‌شده</span>
                                 @endif
+                                @if ($post->featured)
+                                    <span class="badge bg-label-warning ms-1">پست منتخب</span>
+                                @endif
                             </td>
                             <td>
                                 <div class="small">
@@ -123,6 +126,21 @@
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     @can('blog-posts.edit')
+                                        <form
+                                            method="POST"
+                                            action="{{ route('dashboard.blog-posts.toggle-featured', $post) }}"
+                                        >
+                                            @csrf
+                                            @method('PATCH')
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm {{ $post->featured ? 'btn-warning' : 'btn-outline-warning' }}"
+                                                title="{{ $post->featured ? 'حذف از پست‌های منتخب' : 'انتخاب به عنوان پست منتخب' }}"
+                                            >
+                                                <i class="bx {{ $post->featured ? 'bxs-star' : 'bx-star' }}"></i>
+                                                {{ $post->featured ? 'منتخب' : 'انتخاب' }}
+                                            </button>
+                                        </form>
                                         <a
                                             href="{{ route('dashboard.blog-posts.edit', $post) }}"
                                             class="btn btn-sm btn-outline-primary"
