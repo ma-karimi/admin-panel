@@ -64,6 +64,31 @@ class BlogPostController extends Controller
     }
 
     #[OA\Get(
+        path: '/api/v2/blog-posts/featured',
+        summary: 'Get up to 5 most recent featured published blog posts with details',
+        tags: ['Blog Posts'],
+        responses: [
+            new OA\Response(response: 200, description: 'List of up to 5 recent featured blog posts'),
+        ]
+    )]
+    public function featured(Request $request): JsonResponse
+    {
+        $posts = BlogPost::query()
+            ->enabled()
+            ->published()
+            ->featured()
+            ->with(['blog_category:id,title,slug', 'blog_categories:id,title,slug', 'author:id,name'])
+            ->latest('published_at')
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        return response()->json([
+            'items' => BlogPostResource::collection($posts)->resolve($request),
+        ]);
+    }
+
+    #[OA\Get(
         path: '/api/v2/blog-posts/{slug}',
         summary: 'Get a single published blog post by slug',
         tags: ['Blog Posts'],

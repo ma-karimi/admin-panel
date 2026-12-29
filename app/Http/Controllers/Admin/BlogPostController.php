@@ -21,7 +21,7 @@ class BlogPostController extends Controller
     {
         $this->middleware('permission:blog-posts.create|blog-posts.edit|blog-posts.delete')->only('index');
         $this->middleware('permission:blog-posts.create')->only(['create', 'store']);
-        $this->middleware('permission:blog-posts.edit')->only(['edit', 'update']);
+        $this->middleware('permission:blog-posts.edit')->only(['edit', 'update', 'toggleFeatured']);
         $this->middleware('permission:blog-posts.delete')->only('destroy');
     }
     public function index(Request $request): View
@@ -203,6 +203,22 @@ class BlogPostController extends Controller
         return redirect()
             ->route('dashboard.blog-posts.index')
             ->with('success', 'پست با موفقیت بروزرسانی شد.');
+    }
+
+    public function toggleFeatured(Request $request, BlogPost $blogPost): RedirectResponse
+    {
+        $blogPost->update([
+            'featured' => ! (bool) $blogPost->featured,
+            'updated_by' => Auth::id(),
+        ]);
+
+        $message = $blogPost->featured
+            ? 'پست به عنوان پست منتخب علامت‌گذاری شد.'
+            : 'پست از حالت منتخب خارج شد.';
+
+        return redirect()
+            ->back()
+            ->with('success', $message);
     }
 
     public function destroy(BlogPost $blogPost): RedirectResponse
