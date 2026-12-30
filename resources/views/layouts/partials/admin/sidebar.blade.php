@@ -80,6 +80,16 @@
             <span class="menu-header-text">مدیریت</span>
         </li>
 
+        @canany(['employees.view', 'employees.create', 'employees.edit', 'employees.delete'])
+            <x-admin.sidebar-item
+                :href="route('dashboard.employees.index')"
+                icon="bx bx-id-card"
+                :active="request()->routeIs('dashboard.employees.*')"
+            >
+                کارت‌های تماس کارمندان
+            </x-admin.sidebar-item>
+        @endcanany
+
         <x-admin.sidebar-item
             href="javascript:void(0);"
             icon="bx bx-user"

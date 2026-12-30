@@ -3,11 +3,14 @@
 use App\Http\Controllers\Admin\ApiDocumentationController;
 use App\Http\Controllers\Admin\BlogCategoryController;
 use App\Http\Controllers\Admin\BlogPostController;
+use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ContactCardController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -15,9 +18,14 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/c/{token}', [ContactCardController::class, 'show'])
+    ->name('contact-cards.show');
+Route::get('/c/{token}/vcard', [ContactCardController::class, 'downloadVcard'])
+    ->name('contact-cards.vcard');
+
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index'])->name('home');
 
 Route::middleware('auth')
     ->prefix('dashboard')
@@ -28,6 +36,11 @@ Route::middleware('auth')
         Route::resource('blog-posts', BlogPostController::class)->except(['show']);
         Route::resource('blog-categories', BlogCategoryController::class)->except(['show']);
         Route::resource('users', UserController::class);
+        Route::patch('employees/{employee}/display-mode', [EmployeeController::class, 'updateDisplayMode'])
+            ->name('employees.display-mode');
+        Route::get('employees/{employee}/qr-code', [EmployeeController::class, 'qrCode'])
+            ->name('employees.qr-code');
+        Route::resource('employees', EmployeeController::class);
         Route::post('users/{user}/impersonate', [ImpersonationController::class, 'impersonate'])
             ->name('users.impersonate');
         Route::post('impersonate/leave', [ImpersonationController::class, 'leave'])
